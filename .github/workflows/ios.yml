@@ -19,6 +19,8 @@ jobs:
     defaults:
       run:
         working-directory: mobile/ios
+        # bash explicite = -eo pipefail : une erreur de xcodebuild fait échouer l'étape.
+        shell: bash
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -26,6 +28,13 @@ jobs:
       ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
     steps:
       - uses: actions/checkout@v4
+      # Apple exige le SDK iOS 26 (Xcode 26) pour tout envoi sur App Store Connect.
+      - name: Choisir Xcode 26
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
       - uses: actions/setup-node@v4
         with:
           node-version: 22
