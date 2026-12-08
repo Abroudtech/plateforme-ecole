@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { nativePush, nativePushState, registerNativePush } from "@/lib/native-push";
+import { nativePush, nativePushState, registerNativePush, removeListener } from "@/lib/native-push";
 
 /**
  * Application iPhone uniquement : ouvre la bonne page quand on touche une
@@ -22,7 +22,7 @@ export function NativeApp() {
       .then((s) => (s === "on" ? registerNativePush(push) : null))
       .catch(() => {});
     return () => {
-      tap.then((l) => l.remove()).catch(() => {});
+      removeListener(tap);
     };
   }, [router]);
   return null;
