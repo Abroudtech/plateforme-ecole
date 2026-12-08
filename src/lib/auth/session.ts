@@ -4,7 +4,10 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 
 export const SESSION_COOKIE = "session";
-const SESSION_DAYS = 30;
+export const SESSION_DAYS = 30;
+const SESSION_MS = SESSION_DAYS * 24 * 60 * 60 * 1000;
+/** On prolonge la session quand il lui reste moins de 15 jours. */
+const RENEW_BEFORE_MS = 15 * 24 * 60 * 60 * 1000;
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -17,7 +20,7 @@ export async function createSession(
   userAgent?: string | null,
 ) {
   const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + SESSION_MS);
 
   await db.session.create({
     data: {
@@ -47,6 +50,13 @@ export async function readSession() {
     where: { tokenHash: hashToken(token) },
   });
   if (!session || session.expiresAt < new Date()) return null;
+  // Session glissante : tant que la personne utilise l'application, elle reste
+  // connectée (le cookie est prolongé de la même façon dans src/proxy.ts).
+  if (session.expiresAt.getTime() - Date.now() < RENEW_BEFORE_MS) {
+    const expiresAt = new Date(Date.now() + SESSION_MS);
+    await db.session.updateMany({ where: { id: session.id }, data: { expiresAt } });
+    return { ...session, expiresAt };
+  }
   return session;
 }
 

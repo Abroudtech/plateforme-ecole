@@ -13,6 +13,17 @@ export type LoginState = { error?: "invalid" | "missingFields" | "noAccess" | "t
 
 const MAX_FAILURES = 5;
 const WINDOW_MS = 15 * 60 * 1000;
+/**
+ * Par adresse IP, la limite est plus large : toute une école peut se connecter
+ * depuis le même réseau (Wi-Fi de l'école, opérateur mobile).
+ */
+const MAX_IP_FAILURES = 50;
+
+/** Adresse de l'appareil, donnée par l'hébergeur (Render) dans X-Forwarded-For. */
+function clientIp(h: Headers): string | null {
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip")?.trim();
+  return ip ? ip.slice(0, 64) : null;
+}
 
 const schema = z.object({
   identifier: z.string().trim().min(1),
@@ -40,6 +51,15 @@ export async function login(lang: string, _prev: LoginState, formData: FormData)
     where: { identifier: key, success: false, createdAt: { gte: new Date(Date.now() - WINDOW_MS) } },
   });
   if (failures >= MAX_FAILURES) return { error: "tooMany" };
+  // Même appareil qui essaie beaucoup d'identifiants différents : bloqué aussi.
+  const ip = clientIp(await headers());
+  const ipKey = ip ? `ip:${ip}` : null;
+  if (ipKey) {
+    const ipFailures = await db.loginAttempt.count({
+      where: { identifier: ipKey, success: false, createdAt: { gte: new Date(Date.now() - WINDOW_MS) } },
+    });
+    if (ipFailures >= MAX_IP_FAILURES) return { error: "tooMany" };
+  }
 
   const user = await db.user.findUnique({
     where,
@@ -48,7 +68,9 @@ export async function login(lang: string, _prev: LoginState, formData: FormData)
 
   const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok || !user.isActive) {
-    await db.loginAttempt.create({ data: { identifier: key, success: false } });
+    await db.loginAttempt.createMany({
+      data: [{ identifier: key, success: false }, ...(ipKey ? [{ identifier: ipKey, success: false }] : [])],
+    });
     return { error: "invalid" };
   }
   await db.loginAttempt.deleteMany({ where: { identifier: key } });

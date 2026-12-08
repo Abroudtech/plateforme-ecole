@@ -13,7 +13,7 @@ export function contactEmail(): string | null {
   return raw.trim();
 }
 
-export const LEGAL_UPDATED = "2026-11-22";
+export const LEGAL_UPDATED = "2026-12-08";
 
 type Section = { title: string; paragraphs: string[] };
 type LegalText = {
@@ -93,15 +93,15 @@ export const legal: Record<Locale, LegalText> = {
       {
         title: "Comment demander la suppression",
         paragraphs: [
-          "Les comptes sont créés par l'école. Pour supprimer votre compte (parent, élève ou enseignant) et les données associées, contactez l'administration de votre école, ou écrivez-nous à l'adresse ci-dessous en indiquant le nom de l'école et le téléphone ou l'e-mail de votre compte.",
-          "Nous confirmons la demande auprès de l'école puis supprimons le compte sous 30 jours.",
+          "Dans l'application : connectez-vous, ouvrez « Mon compte », puis « Supprimer mon compte » et confirmez avec votre mot de passe. Le compte est supprimé immédiatement.",
+          "Sans pouvoir vous connecter : contactez l'administration de votre école, ou écrivez-nous à l'adresse ci-dessous en indiquant le nom de l'école et le téléphone ou l'e-mail de votre compte. Nous confirmons la demande auprès de l'école puis supprimons le compte sous 30 jours.",
         ],
       },
       {
         title: "Ce qui est supprimé, ce qui est gardé",
         paragraphs: [
-          "Supprimés : votre accès, vos coordonnées, vos messages, vos préférences et vos abonnements aux notifications.",
-          "Conservés par l'école si la loi l'y oblige : les bulletins, les absences et les paiements de l'élève, qui font partie des archives scolaires et comptables de l'école.",
+          "Supprimés : votre accès (identifiant et mot de passe), le nom et les coordonnées du compte, vos préférences, vos sessions et vos abonnements aux notifications.",
+          "Conservés par l'école, qui en est responsable : la fiche de l'élève, du parent ou de l'enseignant, les bulletins, les absences, les paiements et les messages échangés avec l'école, qui font partie des archives scolaires et comptables. Pour en demander aussi l'effacement, écrivez à l'école ou à l'adresse ci-dessous.",
         ],
       },
     ],
@@ -170,15 +170,15 @@ export const legal: Record<Locale, LegalText> = {
       {
         title: "كيف تطلب الحذف",
         paragraphs: [
-          "الحسابات تنشئها المدرسة. لحذف حسابك (ولي، تلميذ أو معلم) والبيانات المرتبطة به، اتصل بإدارة مدرستك أو راسلنا على العنوان أسفله مع ذكر اسم المدرسة وهاتف أو بريد حسابك.",
-          "نتأكد من الطلب مع المدرسة ثم نحذف الحساب في أجل 30 يوماً.",
+          "من التطبيق: ادخل إلى حسابك، افتح « حسابي » ثم « حذف حسابي » وأكّد بكلمة العبور. يُحذف الحساب فوراً.",
+          "إذا لم تتمكن من الدخول: اتصل بإدارة مدرستك أو راسلنا على العنوان أسفله مع ذكر اسم المدرسة وهاتف أو بريد حسابك. نتأكد من الطلب مع المدرسة ثم نحذف الحساب في أجل 30 يوماً.",
         ],
       },
       {
         title: "ما يُحذف وما يُحفظ",
         paragraphs: [
-          "يُحذف: دخولك، بيانات الاتصال بك، رسائلك، تفضيلاتك واشتراكاتك في الإشعارات.",
-          "تحتفظ به المدرسة إذا ألزمها القانون: بطاقات الأعداد والغيابات ودفعات التلميذ، لأنها جزء من الأرشيف المدرسي والمحاسبي.",
+          "يُحذف: دخولك (المعرّف وكلمة العبور)، اسم الحساب وبيانات الاتصال به، تفضيلاتك، جلساتك واشتراكاتك في الإشعارات.",
+          "تحتفظ به المدرسة المسؤولة عنه: ملف التلميذ أو الولي أو المعلم، بطاقات الأعداد، الغيابات، الدفعات والرسائل المتبادلة مع المدرسة، لأنها جزء من الأرشيف المدرسي والمحاسبي. لطلب حذفها أيضاً، راسل المدرسة أو العنوان أسفله.",
         ],
       },
     ],

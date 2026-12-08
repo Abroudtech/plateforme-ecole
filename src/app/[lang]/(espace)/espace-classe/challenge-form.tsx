@@ -126,7 +126,7 @@ export function ChallengeForm({
             <li key={q.id} className="rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200">
               <div className="flex items-center gap-2">
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-blue-900 text-xs font-bold text-white">{i + 1}</span>
-                <Input name={`q${i}`} defaultValue={q.q} placeholder={l.question} maxLength={300} onChange={(e) => update(i, { q: e.target.value })} />
+                <Input name={`q${i}`} defaultValue={q.q} placeholder={l.question} aria-label={`${l.question} ${i + 1}`} maxLength={300} onChange={(e) => update(i, { q: e.target.value })} />
                 <button
                   type="button"
                   aria-label={l.removeQuestion}
@@ -152,6 +152,7 @@ export function ChallengeForm({
                       name={`c${i}_${j}`}
                       defaultValue={c}
                       placeholder={`${l.choice} ${j + 1}`}
+                      aria-label={`${l.choice} ${j + 1}`}
                       maxLength={120}
                       onChange={(e) => update(i, { choices: q.choices.map((x, k) => (k === j ? e.target.value : x)) })}
                     />

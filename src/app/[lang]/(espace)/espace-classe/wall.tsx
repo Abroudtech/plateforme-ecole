@@ -52,7 +52,7 @@ export async function Wall({
       <Card title={manage ? cs.newPost : cs.proposePost}>
         {!manage && <p className="mb-3 text-sm text-slate-600">{cs.studentPostHelp}</p>}
         <ActionForm action={createPost.bind(null, lang, classId)} labels={formLabels(dict, manage ? cs.publish : cs.send)} resetOnSuccess>
-          <Textarea name="body" required maxLength={1000} placeholder={manage ? cs.postPlaceholder : cs.studentPlaceholder} />
+          <Textarea name="body" required maxLength={1000} placeholder={manage ? cs.postPlaceholder : cs.studentPlaceholder} aria-label={manage ? cs.postPlaceholder : cs.studentPlaceholder} />
         </ActionForm>
       </Card>
 

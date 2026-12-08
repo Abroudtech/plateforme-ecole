@@ -1,12 +1,15 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/action-form";
 import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { requireContext } from "@/lib/auth/context";
 import { isLocale } from "@/i18n/config";
+import { deleteOwnAccount, deletionRefusal } from "@/lib/auth/delete-account";
+import { destroySession } from "@/lib/auth/session";
 
 function langOf(raw: string) {
   return isLocale(raw) ? raw : "fr";
@@ -36,4 +39,20 @@ export async function setPreferredLocale(rawLang: string, _prev: FormState, form
   await db.user.update({ where: { id: ctx.user.id }, data: { preferredLocale: value } });
   refresh();
   return { ok: true };
+}
+
+/**
+ * Le titulaire supprime son compte (exigence de l'App Store et du Play Store).
+ * Il confirme avec son mot de passe ; il est ensuite déconnecté.
+ */
+export async function deleteAccount(rawLang: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const lang = langOf(rawLang);
+  const ctx = await requireContext(lang);
+  const user = await db.user.findUniqueOrThrow({ where: { id: ctx.user.id } });
+  if (!(await verifyPassword(String(formData.get("password") ?? ""), user.passwordHash))) return { error: "wrongPassword" };
+  const refusal = await deletionRefusal(user.id);
+  if (refusal) return { error: refusal };
+  await deleteOwnAccount(user.id);
+  await destroySession();
+  redirect(`/${lang}/connexion?supprime=1`);
 }
