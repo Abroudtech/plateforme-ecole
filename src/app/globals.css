@@ -67,6 +67,22 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  /* Application iPhone et écran d'accueil : le contenu commence sous l'heure
+     et la batterie (0 dans un navigateur classique). */
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Bandeau de la couleur de l'application derrière l'heure et la batterie. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top);
+  background: #14213d;
+  z-index: 50;
+  pointer-events: none;
 }
 
 /* En arabe, les titres restent dans la police arabe (Fraunces n'a pas l'arabe). */

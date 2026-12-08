@@ -75,7 +75,7 @@ export function SchoolSite({
       )}
 
       {/* En-tête */}
-      <header className="sticky top-0 z-30 border-b border-black/5 bg-[var(--site-soft)]/90 backdrop-blur">
+      <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-black/5 bg-[var(--site-soft)]/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
           <a href="#haut" className="flex min-w-0 items-center gap-3">
             <SchoolLogo logoId={logo?.id} name={name} />
