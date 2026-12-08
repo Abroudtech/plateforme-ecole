@@ -220,8 +220,14 @@ Le **bulletin** affiche une colonne par type de note.
   moyennes de chaque classe, les élèves les plus absents et les encaissements.
 - **Comptes** : chacun change son mot de passe dans « Compte » (les autres appareils sont alors
   déconnectés). La direction gère son équipe dans **Paramètres**.
-- **Connexion** : après 5 échecs en 15 minutes pour un même identifiant, la connexion est bloquée
-  15 minutes (`LoginAttempt`).
+- **Connexion** : après 5 échecs en 15 minutes pour un même identifiant, ou 50 depuis une même
+  adresse IP, la connexion est bloquée 15 minutes (`LoginAttempt`). La session est glissante :
+  chaque visite la prolonge de 30 jours (`src/proxy.ts` et `src/lib/auth/session.ts`).
+- **Supprimer mon compte** (« Mon compte », exigé par l'App Store et le Play Store) : confirmé par
+  le mot de passe, le compte est fermé tout de suite (identifiant, mot de passe, nom, sessions,
+  notifications) ; la fiche et le dossier scolaire restent à l'école, qui peut recréer un accès
+  (`src/lib/auth/delete-account.ts`). Refusé pour l'école de démonstration (comptes partagés
+  avec les testeurs) et pour le dernier compte direction d'une école.
 - **En-têtes de sécurité** et cookie de session `Secure` en production (`next.config.ts`).
 - **Mise en ligne** : `Dockerfile` (cibles `app` et `outils`), `deploy/docker-compose.yml`
   (base, migrations, site, HTTPS automatique avec Caddy), `deploy/sauvegarde.sh`,

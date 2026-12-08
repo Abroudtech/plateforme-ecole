@@ -9,7 +9,7 @@ import { LoginForm } from "./login-form";
 
 export default async function LoginPage({ params, searchParams }: PageProps<"/[lang]/connexion">) {
   const { lang } = await params;
-  const { erreur, reinit } = await searchParams;
+  const { erreur, reinit, supprime } = await searchParams;
   const dict = await getDictionary(lang);
 
   const ctx = await getOptionalContext();
@@ -31,6 +31,9 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
         <p className="mt-1 mb-6 text-sm text-slate-600">{dict.login.subtitle}</p>
         {reinit === "1" && (
           <p role="status" className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{dict.reset.done}</p>
+        )}
+        {supprime === "1" && (
+          <p role="status" className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{dict.account.deleted}</p>
         )}
         {erreur === "acces" && (
           <p role="alert" className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">

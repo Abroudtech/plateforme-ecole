@@ -98,6 +98,7 @@ export default async function StudentBulletinPage({ params, searchParams }: Page
           <ActionForm action={saveTermComment.bind(null, lang, id, term.id)} labels={formLabels(dict)}>
             <textarea
               name="comment"
+              aria-label={dict.reportCards.comment}
               rows={3}
               maxLength={1000}
               dir="auto"

@@ -172,7 +172,10 @@
     "domainTaken": "Cette adresse est déjà utilisée par une autre école.",
     "examPast": "La date de l'examen est déjà passée.",
     "endBeforeStart": "Le dernier jour est avant le premier.",
-    "journalEmpty": "Ajoutez au moins une activité au journal."
+    "journalEmpty": "Ajoutez au moins une activité au journal.",
+    "demoAccount": "Ce compte de démonstration est partagé avec d'autres testeurs : il ne peut pas être supprimé. Sur un vrai compte, ce bouton supprime le compte immédiatement.",
+    "lastAdmin": "Vous êtes le seul compte de direction de l'école : donnez d'abord ce rôle à une autre personne (Paramètres > Équipe de l'administration), ou écrivez-nous.",
+    "platformAdmin": "Ce compte de l'équipe plateforme ne peut pas être supprimé depuis l'application."
   },
   "classes": {
     "title": "Classes",
@@ -712,7 +715,13 @@
     "confirm": "Confirmer le nouveau mot de passe",
     "hint": "8 caractères minimum",
     "language": "Langue préférée (messages et SMS)",
-    "identity": "Identifiant de connexion"
+    "identity": "Identifiant de connexion",
+    "deleteTitle": "Supprimer mon compte",
+    "deleteIntro": "Votre accès à l'application est supprimé tout de suite : identifiant, mot de passe, notifications. Le dossier scolaire (notes, absences, paiements, messages) reste tenu par l'école. Elle pourra vous redonner un accès si besoin.",
+    "deletePassword": "Mot de passe, pour confirmer",
+    "deleteButton": "Supprimer définitivement mon compte",
+    "deleteConfirm": "Supprimer votre compte ? Vous serez déconnecté et ne pourrez plus vous connecter avec cet identifiant.",
+    "deleted": "Votre compte a été supprimé. Merci d'avoir utilisé Ma Plume."
   },
   "importer": {
     "title": "Importer depuis Excel",
