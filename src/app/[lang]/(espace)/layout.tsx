@@ -24,7 +24,7 @@ export default async function SpaceLayout({ children, params }: LayoutProps<"/[l
   return (
     <div className="flex flex-1 flex-col">
       <NativeApp />
-      <header className="sticky top-0 z-10 bg-blue-900 text-white shadow-sm print:hidden">
+      <header className="sticky top-[env(safe-area-inset-top)] z-10 bg-blue-900 text-white shadow-sm print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link href={`/${lang}/tableau-de-bord`} className="flex min-w-0 items-center gap-2.5">
             <BrandMark size={34} />

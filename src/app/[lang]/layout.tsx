@@ -28,6 +28,8 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#14213d",
+  // Nécessaire pour que env(safe-area-inset-*) soit connu (encoche, barre d'accueil).
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {

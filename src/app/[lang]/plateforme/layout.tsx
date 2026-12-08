@@ -14,7 +14,7 @@ export default async function PlatformLayout({ children, params }: LayoutProps<"
   const ctx = await requirePlatformAdmin(lang);
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-10 bg-blue-950 text-white shadow-sm print:hidden">
+      <header className="sticky top-[env(safe-area-inset-top)] z-10 bg-blue-950 text-white shadow-sm print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link href={`/${lang}/plateforme`} className="flex min-w-0 items-center gap-2.5">
             <BrandMark size={34} />
