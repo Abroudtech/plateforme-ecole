@@ -9,14 +9,19 @@ import { subscribeNativePush, unsubscribeNativePush } from "@/app/actions/push";
  */
 type Permission = "granted" | "denied" | "prompt" | "prompt-with-rationale";
 type Listener = { remove: () => Promise<void> };
+/**
+ * Selon la version de Capacitor, addListener renvoie le jeton directement
+ * (coque iOS sans @capacitor/core, notre cas) ou une promesse : on accepte les deux.
+ */
+type MaybeListener = Listener | Promise<Listener>;
 type PushPlugin = {
   checkPermissions: () => Promise<{ receive: Permission }>;
   requestPermissions: () => Promise<{ receive: Permission }>;
   register: () => Promise<void>;
   unregister: () => Promise<void>;
-  addListener(event: "registration", fn: (t: { value: string }) => void): Promise<Listener>;
-  addListener(event: "registrationError", fn: (e: unknown) => void): Promise<Listener>;
-  addListener(event: "pushNotificationActionPerformed", fn: (a: { notification: { data?: { url?: string } } }) => void): Promise<Listener>;
+  addListener(event: "registration", fn: (t: { value: string }) => void): MaybeListener;
+  addListener(event: "registrationError", fn: (e: unknown) => void): MaybeListener;
+  addListener(event: "pushNotificationActionPerformed", fn: (a: { notification: { data?: { url?: string } } }) => void): MaybeListener;
 };
 
 declare global {
@@ -26,6 +31,13 @@ declare global {
 }
 
 const TOKEN_KEY = "native-push-token";
+
+/** Retire un écouteur sans jamais lever d'erreur (appelé au démontage). */
+export function removeListener(l: MaybeListener) {
+  Promise.resolve(l)
+    .then((x) => x?.remove())
+    .catch(() => {});
+}
 
 export function nativePush(): PushPlugin | null {
   if (typeof window === "undefined" || !window.Capacitor?.isNativePlatform?.()) return null;
@@ -43,9 +55,9 @@ function savedToken() {
 /** Demande un jeton à Apple et l'enregistre pour le compte connecté. */
 export function registerNativePush(push: PushPlugin): Promise<boolean> {
   return new Promise((resolve) => {
-    const listeners: Promise<Listener>[] = [];
+    const listeners: MaybeListener[] = [];
     const done = (ok: boolean) => {
-      listeners.forEach((l) => l.then((x) => x.remove()).catch(() => {}));
+      listeners.forEach(removeListener);
       resolve(ok);
     };
     listeners.push(
