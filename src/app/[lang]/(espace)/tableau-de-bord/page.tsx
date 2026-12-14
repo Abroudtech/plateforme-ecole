@@ -1,22 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  BookOpen,
   CalendarCheck,
   CalendarDays,
-  CalendarRange,
   ChevronRight,
   CircleCheck,
   ClipboardCheck,
   ClipboardPen,
   FileSpreadsheet,
   FileText,
-  GraduationCap,
-  Megaphone,
   MessageSquare,
-  Newspaper,
-  Settings,
-  Sparkles,
+  NotebookPen,
   UserRound,
   Users,
   UserX,
@@ -31,8 +25,7 @@ import { ParentConsents } from "./parent-consents";
 import { Hero, IconBadge, Initials, Notice, Panel, TONES, type Tone } from "./dashboard-ui";
 import { getDirectorOverview, getSetupSteps } from "@/lib/data/director";
 import { Money } from "@/components/money";
-import { getCurrentYear } from "@/lib/data/school";
-import { countUnread, getGuardianForUser, listAnnouncementsFor, parentScope } from "@/lib/data/messages";
+import { countUnread, getGuardianForUser } from "@/lib/data/messages";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { t } from "@/i18n/format";
@@ -60,7 +53,7 @@ export default async function DashboardPage({ params }: PageProps<"/[lang]/table
   if (can(ctx.roles, "dashboard.admin")) return <AdminDashboard ctx={ctx} lang={lang} dict={dict} hello={hello} today={today} push={push} />;
   return (
     <div className="flex flex-col gap-6">
-      <Hero hello={hello} line={today} overlap={can(ctx.roles, "children.read") || can(ctx.roles, "teacher.space") || can(ctx.roles, "student.space")} />
+      <Hero hello={hello} line={today} overlap={can(ctx.roles, "teacher.space") || can(ctx.roles, "student.space")} />
       {can(ctx.roles, "teacher.space") && <TeacherDashboard ctx={ctx} lang={lang} dict={dict} />}
       {can(ctx.roles, "children.read") && !can(ctx.roles, "teacher.space") && <ParentDashboard ctx={ctx} lang={lang} dict={dict} />}
       {can(ctx.roles, "children.read") && can(ctx.roles, "teacher.space") && (
@@ -154,6 +147,29 @@ async function AdminDashboard({ ctx, lang, dict, hello, today, push }: Props & {
         </Link>
       </section>
 
+      <Panel title={d.todo}>
+          {todo.length === 0 ? (
+            <p className="flex items-center gap-2 text-sm font-medium text-emerald-700"><CircleCheck size={18} aria-hidden /> {d.allGood}</p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {todo.map((x) => (
+                <li key={x.text}>
+                  <Link href={x.href} className="group flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                    <IconBadge icon={x.icon} tone={x.tone} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold leading-snug">{x.text}</span>
+                      {x.detail && <span className="block truncate text-sm text-slate-500">{x.detail}</span>}
+                      {x.amount != null && <Money value={x.amount} lang={lang} className="block text-sm font-medium text-red-700" />}
+                    </span>
+                    <ChevronRight size={18} className="shrink-0 text-slate-400 transition group-hover:text-blue-900 rtl:rotate-180" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!o.isSchoolDay && <p className="mt-3 text-xs text-slate-500">{d.noSchoolDay}</p>}
+        </Panel>
+
       {setupLeft > 0 && (
         <Panel title={t(dict.setup.title, { done: setup.length - setupLeft, total: setup.length })}>
           {/* Seules les étapes restantes sont listées ; la barre montre le chemin parcouru. */}
@@ -184,30 +200,10 @@ async function AdminDashboard({ ctx, lang, dict, hello, today, push }: Props & {
         </Link>
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
-        <Panel title={d.todo} className="lg:col-span-3">
-          {todo.length === 0 ? (
-            <p className="flex items-center gap-2 text-sm font-medium text-emerald-700"><CircleCheck size={18} aria-hidden /> {d.allGood}</p>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {todo.map((x) => (
-                <li key={x.text}>
-                  <Link href={x.href} className="group flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                    <IconBadge icon={x.icon} tone={x.tone} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold leading-snug">{x.text}</span>
-                      {x.detail && <span className="block truncate text-sm text-slate-500">{x.detail}</span>}
-                      {x.amount != null && <Money value={x.amount} lang={lang} className="block text-sm font-medium text-red-700" />}
-                    </span>
-                    <ChevronRight size={18} className="shrink-0 text-slate-400 transition group-hover:text-blue-900 rtl:rotate-180" aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          {!o.isSchoolDay && <p className="mt-3 text-xs text-slate-500">{d.noSchoolDay}</p>}
-        </Panel>
+      {ctx.school.paidUntil && toISODate(ctx.school.paidUntil) < todayISO() && <Notice text={dict.platform.subscriptionLate} />}
 
+      <h2 className="-mb-2 text-lg font-bold text-blue-900">{dict.directorHome.figures}</h2>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         <Panel title={d.money} className="lg:col-span-2">
           <div className="flex items-center gap-5">
             <Ring value={rate} />
@@ -269,48 +265,15 @@ async function AdminDashboard({ ctx, lang, dict, hello, today, push }: Props & {
             </ul>
           )}
         </Panel>
+        <Suspense fallback={<FollowupFallback dict={dict} className="lg:col-span-3" />}>
+          <FollowupPanel schoolId={ctx.school.id} classIds={null} money={can(ctx.roles, "payments.read")} lang={lang} dict={dict} className="lg:col-span-3" />
+        </Suspense>
       </div>
 
-      {ctx.school.paidUntil && toISODate(ctx.school.paidUntil) < todayISO() && <Notice text={dict.platform.subscriptionLate} />}
-
-      <Suspense fallback={<FollowupFallback dict={dict} />}>
-        <FollowupPanel schoolId={ctx.school.id} classIds={null} money={can(ctx.roles, "payments.read")} lang={lang} dict={dict} />
-      </Suspense>
-
       {push}
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-blue-900">{d.quick}</h2>
-        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-          {QUICK.map(({ key, href, icon: Icon }) => (
-            <li key={key}>
-              <Link href={`/${lang}/${href}`} className="flex h-full flex-col items-center gap-2 rounded-2xl bg-white p-3 text-center shadow-card ring-1 ring-slate-200/80 hover:ring-gold-400">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-900"><Icon size={20} aria-hidden /></span>
-                <span className="text-xs font-semibold leading-tight">{key === "settings" || key === "workshop" || key === "classSpace" || key === "calendar" || key === "exams" ? dict.nav[key] : dict.modules[key]}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }
-
-const QUICK = [
-  { key: "students", href: "eleves", icon: Users },
-  { key: "classes", href: "classes", icon: BookOpen },
-  { key: "attendance", href: "absences", icon: CalendarCheck },
-  { key: "timetable", href: "emplois-du-temps", icon: CalendarDays },
-  { key: "calendar", href: "calendrier", icon: CalendarRange },
-  { key: "exams", href: "examens", icon: ClipboardPen },
-  { key: "teachers", href: "enseignants", icon: GraduationCap },
-  { key: "payments", href: "paiements", icon: Wallet },
-  { key: "messages", href: "messages", icon: MessageSquare },
-  { key: "reportCards", href: "classes", icon: FileText },
-  { key: "workshop", href: "atelier", icon: Sparkles },
-  { key: "classSpace", href: "espace-classe", icon: Newspaper },
-  { key: "settings", href: "parametres", icon: Settings },
-] as const;
 
 function Kpi({ href, icon: Icon, tone, label, value, sub }: { href: string; icon: LucideIcon; tone: Tone; label: string; value: string; sub?: string }) {
   return (
@@ -337,102 +300,85 @@ function Ring({ value }: { value: number | null }) {
   );
 }
 
+/** Les cases d'un enfant sur l'accueil du parent : une grande case par sujet. */
+function childTiles(childId: string, lang: Locale, dict: Dictionary, showGrades: boolean) {
+  const base = `/${lang}/eleves/${childId}`;
+  return [
+    ...(showGrades ? [{ href: `${base}/notes`, icon: ClipboardPen, label: dict.progress.myGrades }] : []),
+    { href: `${base}/bulletin`, icon: FileText, label: dict.reportCards.myBulletins },
+    { href: `${base}/absences`, icon: CalendarCheck, label: dict.attendance.title },
+    { href: `${base}/devoirs`, icon: NotebookPen, label: dict.homework.myHomework },
+    { href: `${base}/emploi-du-temps`, icon: CalendarDays, label: dict.timetable.myTimetable },
+    { href: `${base}/paiements`, icon: Wallet, label: dict.payments.myPayments },
+  ];
+}
+
 async function ParentDashboard({ ctx, lang, dict }: Props) {
   const children = await getParentChildren(ctx.school.id, ctx.user.id);
   const attendance = new Map(
     await Promise.all(children.map(async (c) => [c.id, await getStudentAttendance(ctx.school.id, c.id)] as const)),
   );
   const guardian = await getGuardianForUser(ctx.school.id, ctx.user.id);
-  const year = await getCurrentYear(ctx.school.id);
-  const [unread, announcements] = guardian
-    ? await Promise.all([
-        countUnread(ctx.school.id, { userId: ctx.user.id, schoolSide: false, guardianId: guardian.id, teacherId: null }),
-        listAnnouncementsFor(ctx.school.id, await parentScope(ctx.school.id, guardian.id, year?.id ?? null), 2),
-      ])
-    : [0, []];
+  const unread = guardian ? await countUnread(ctx.school.id, { userId: ctx.user.id, schoolSide: false, guardianId: guardian.id, teacherId: null }) : 0;
   return (
     <>
-    <section className="relative -mt-12 grid grid-cols-3 gap-3 md:-mt-10 md:px-4">
-      {[
-        { href: `/${lang}/messages`, icon: MessageSquare, tone: "green" as Tone, label: dict.messages.myMessages, extra: unread > 0 ? `${unread} · ${dict.messages.unread}` : null },
-        { href: `/${lang}/annonces`, icon: Megaphone, tone: "gold" as Tone, label: dict.messages.announcements, extra: announcements[0]?.title ?? null },
-        { href: `/${lang}/mon-compte`, icon: UserRound, tone: "blue" as Tone, label: dict.account.title, extra: null },
-      ].map((c) => (
-        <Link key={c.href} href={c.href} className="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-card ring-1 ring-slate-200/80 hover:ring-gold-400">
-          <IconBadge icon={c.icon} tone={c.tone} />
-          <span className="text-sm font-semibold leading-tight">{c.label}</span>
-          {c.extra && <span className="line-clamp-2 text-xs text-slate-500" dir="auto">{c.extra}</span>}
-        </Link>
-      ))}
-    </section>
-    <ParentConsents ctx={ctx} lang={lang} dict={dict} />
-    <UpcomingPanel ctx={ctx} lang={lang} dict={dict} />
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-bold text-blue-900">{dict.dashboard.myChildren}</h2>
       {children.length === 0 ? (
         <p className="text-slate-600">{dict.dashboard.noChildren}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {children.map((child) => {
             const enrollment = child.enrollments[0];
+            const summary = attendance.get(child.id)!.summary;
+            const missed = summary.absences + summary.lates;
             return (
               <li key={child.id} className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-200/80">
                 <div className="flex items-center gap-3">
                   <Initials name={personName(child, lang)} />
                   <div className="min-w-0">
-                <p className="text-lg font-bold leading-tight">{personName(child, lang)}</p>
-                <p className="text-sm text-slate-600">
-                  {enrollment
-                    ? `${pickName(enrollment.classGroup.gradeLevel, lang)} · ${lang === "ar" && enrollment.classGroup.nameAr ? enrollment.classGroup.nameAr : enrollment.classGroup.name}`
-                    : dict.dashboard.notEnrolled}
-                </p>
+                    <p className="text-lg font-bold leading-tight">{personName(child, lang)}</p>
+                    <p className="text-sm text-slate-600">
+                      {enrollment
+                        ? `${pickName(enrollment.classGroup.gradeLevel, lang)} · ${lang === "ar" && enrollment.classGroup.nameAr ? enrollment.classGroup.nameAr : enrollment.classGroup.name}`
+                        : dict.dashboard.notEnrolled}
+                    </p>
                   </div>
                 </div>
-                <p className="mt-3 text-sm text-slate-600">
-                  {dict.attendance.title} : {t(dict.attendance.summary, attendance.get(child.id)!.summary)}
-                </p>
-                {attendance.get(child.id)!.records.length > 0 && (
-                  <ul className="mt-1 text-xs text-slate-500">
-                    {attendance.get(child.id)!.records.slice(0, 3).map((r) => (
-                      <li key={r.id}>
-                        {new Intl.DateTimeFormat(lang === "ar" ? "ar-TN" : "fr-TN", { day: "numeric", month: "short", timeZone: "UTC" }).format(r.date)}
-                        {" · "}{dict.attendance.periods[r.period]} · {dict.attendance.statuses[r.status]}
-                        {r.justified ? ` (${dict.attendance.justified})` : ""}
+                <Link
+                  href={`/${lang}/eleves/${child.id}/absences`}
+                  className={`mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ${summary.unjustified > 0 ? "bg-red-50 text-red-800" : missed > 0 ? "bg-slate-50 text-slate-700" : "bg-emerald-50 text-emerald-800"}`}
+                >
+                  {summary.unjustified > 0 ? <UserX size={16} className="shrink-0" aria-hidden /> : <CircleCheck size={16} className="shrink-0" aria-hidden />}
+                  <span>{missed === 0 ? dict.parentHome.noAbsence : `${dict.attendance.title} : ${t(dict.attendance.summary, summary)}`}</span>
+                </Link>
+                {enrollment && (
+                  <ul className="mt-3 grid grid-cols-3 gap-2">
+                    {childTiles(child.id, lang, dict, ctx.school.showGradesToParents).map(({ href, icon: Icon, label }) => (
+                      <li key={href}>
+                        <Link href={href} className="flex h-full flex-col items-center gap-1.5 rounded-xl bg-blue-50 px-1 py-3 text-center text-xs font-semibold leading-tight text-blue-900 hover:bg-gold-100">
+                          <Icon size={22} aria-hidden />
+                          <span className="[overflow-wrap:anywhere]">{label}</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
-                )}
-                {enrollment && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {ctx.school.showGradesToParents && (
-                      <Link href={`/${lang}/eleves/${child.id}/notes`} className="inline-block rounded-xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 hover:bg-gold-100">
-                        {dict.progress.myGrades}
-                      </Link>
-                    )}
-                    <Link href={`/${lang}/eleves/${child.id}/bulletin`} className="inline-block rounded-xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 hover:bg-gold-100">
-                      {dict.reportCards.myBulletins}
-                    </Link>
-                    <Link href={`/${lang}/eleves/${child.id}/devoirs`} className="inline-block rounded-xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 hover:bg-gold-100">
-                      {dict.homework.myHomework}
-                    </Link>
-                    <Link href={`/${lang}/eleves/${child.id}/absences`} className="inline-block rounded-xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 hover:bg-gold-100">
-                      {dict.attendance.title}
-                    </Link>
-                    <Link href={`/${lang}/eleves/${child.id}/paiements`} className="inline-block rounded-xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 hover:bg-gold-100">
-                      {dict.payments.myPayments}
-                    </Link>
-                    <Link href={`/${lang}/eleves/${child.id}/emploi-du-temps`} className="inline-block rounded-xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 hover:bg-gold-100">
-                      {dict.timetable.myTimetable}
-                    </Link>
-                  </div>
                 )}
               </li>
             );
           })}
         </ul>
       )}
+      {unread > 0 && (
+        <Link href={`/${lang}/messages`} className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-900 ring-1 ring-emerald-200">
+          <MessageSquare size={20} className="shrink-0" aria-hidden />
+          <span className="flex-1">{t(dict.parentHome.unreadMessages, { count: unread })}</span>
+          <ChevronRight size={16} className="shrink-0 rtl:rotate-180" aria-hidden />
+        </Link>
+      )}
     </section>
+    <ParentConsents ctx={ctx} lang={lang} dict={dict} />
+    <UpcomingPanel ctx={ctx} lang={lang} dict={dict} />
     </>
   );
 }
-
