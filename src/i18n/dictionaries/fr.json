@@ -1665,5 +1665,47 @@
     "notEnrolled": "Cet élève n'est inscrit dans aucune classe : seule l'attestation scolaire est possible.",
     "missing": "À compléter dans la fiche pour une attestation complète : {fields}.",
     "neverEnrolled": "Cet élève n'a jamais été inscrit dans une classe."
+  },
+  "menuGuide": {
+    "intro": "Tout ce que vous pouvez faire, rangé par thème. Une phrase sous chaque rubrique explique à quoi elle sert.",
+    "groups": {
+      "school": "L'école",
+      "daily": "Au quotidien",
+      "money": "Argent",
+      "family": "Communiquer",
+      "teach": "Pédagogie",
+      "settings": "Réglages"
+    },
+    "help": {
+      "eleves": "Fiches des élèves, inscriptions et parents",
+      "classes": "Liste des classes, matières, notes et bulletins",
+      "enseignants": "L'équipe, ses classes et ses matières",
+      "salles": "Les salles utilisées dans les emplois du temps",
+      "emploisDuTemps": "Horaires de chaque classe et de chaque enseignant",
+      "calendrier": "Contrôles, vacances et réunions à venir",
+      "examens": "Contrôles prévus et sujets préparés",
+      "absences": "Faire l'appel et suivre les absences",
+      "journal": "Le cahier de textes : ce qui a été fait en classe",
+      "devoirs": "Le travail à faire à la maison",
+      "defis": "Petits quiz pour gagner des points",
+      "jeux": "Jeux éducatifs pour réviser",
+      "paiements": "Frais de scolarité, encaissements, reçus et retards",
+      "messages": "Conversations entre l'école et les parents",
+      "annonces": "Informations envoyées à toute l'école ou à une classe",
+      "autorisations": "Sorties et documents à signer par les parents",
+      "siteVitrine": "La page publique de l'école sur internet",
+      "atelier": "L'assistant qui prépare leçons, exercices et examens",
+      "espaceClasse": "Le mur de la classe, partagé avec les élèves",
+      "parametres": "Nom de l'école, année scolaire et équipe",
+      "importer": "Ajouter d'un coup élèves et classes depuis un fichier Excel",
+      "monCompte": "Votre nom, votre mot de passe et la langue"
+    }
+  },
+  "parentHome": {
+    "noAbsence": "Aucune absence",
+    "unreadMessages": "{count} {count:nouveau message|nouveaux messages} de l'école"
+  },
+  "directorHome": {
+    "figures": "L'école en chiffres"
   }
 }
