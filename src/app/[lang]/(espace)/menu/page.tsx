@@ -7,6 +7,7 @@ import { can } from "@/lib/auth/permissions";
 import { navFor } from "@/lib/nav";
 import { logout } from "@/app/actions/session";
 import { NAV_ICONS } from "@/components/nav-icons";
+import { UnreadBadge } from "@/components/app-nav";
 import { PageHeader } from "@/components/ui";
 
 type HelpKey = keyof Dictionary["menuGuide"]["help"];
@@ -86,6 +87,7 @@ export default async function MenuPage({ params }: PageProps<"/[lang]/menu">) {
                       <span className="block text-sm font-semibold leading-tight [overflow-wrap:anywhere]">{label}</span>
                       {help && <span className="mt-0.5 block text-xs leading-snug text-slate-500">{g.help[help]}</span>}
                     </span>
+                    {href.endsWith("/messages") && <UnreadBadge label={dict.director.unread} />}
                     <ChevronRight size={16} className="shrink-0 text-slate-400 rtl:rotate-180" aria-hidden />
                   </Link>
                 </li>

@@ -69,6 +69,12 @@ export async function countUnread(schoolId: string, v: Viewer) {
   return (await listConversations(schoolId, v)).filter((c) => c.unread).length;
 }
 
+/** Nombre de conversations non lues de la personne connectée, pour la pastille du menu (0 sans messagerie). */
+export async function unreadForMenu(ctx: { roles: readonly Role[]; user: { id: string }; school: { id: string; teacherMessaging: boolean } }) {
+  if (!can(ctx.roles, "messages.send")) return 0;
+  return countUnread(ctx.school.id, await messagingViewer(ctx));
+}
+
 export function getConversation(schoolId: string, id: string) {
   return db.conversation.findFirst({
     where: { id, schoolId },
