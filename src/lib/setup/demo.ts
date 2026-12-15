@@ -282,6 +282,8 @@ export async function seedDemoSchool(db: PrismaClient, passwordHash: string) {
     }
   }
 
+  await completeAdamDemo(db, schoolId);
+
   // Compte enseignant (M. Jaziri, mathématiques en 6A et 7B1) et compte élève (Yasmine, 6A).
   const teacherUser = await db.user.upsert({
     where: { email: DEMO_TEACHER_EMAIL },
@@ -458,4 +460,72 @@ export async function seedDemoSchool(db: PrismaClient, passwordHash: string) {
   });
 
   return { schoolId };
+}
+
+/**
+ * Emploi du temps de la 9B1 et bulletins d'Adam (enfant du compte parent) aux
+ * 1er et 2e trimestres, pour que le parcours parent montré à Apple et Google
+ * soit complet. Ne touche à aucun compte ni mot de passe, et ne fait rien si
+ * c'est déjà en place : peut être relancé sans risque (voir
+ * scripts/completer-demo.ts, lancé au démarrage du serveur).
+ */
+export async function completeAdamDemo(db: PrismaClient, schoolId: string) {
+  const year = await db.academicYear.findFirst({ where: { schoolId, label: "2026-2027" } });
+  const nineB1 = year && (await db.classGroup.findFirst({ where: { schoolId, academicYearId: year.id, name: "9B1" } }));
+  const adam = await db.student.findUnique({ where: { schoolId_studentNumber: { schoolId, studentNumber: "2026-002" } } });
+  if (!year || !nineB1 || !adam) return;
+  const subjectId = async (code: string) => (await db.subject.findUnique({ where: { schoolId_code: { schoolId, code } } }))?.id;
+
+  // Emploi du temps de la 9B1.
+  if ((await db.timetableEntry.count({ where: { classGroupId: nineB1.id } })) === 0) {
+    const teacher = async (firstName: string) => (await db.teacher.findFirst({ where: { schoolId, firstName } }))?.id ?? null;
+    const room = async (name: string) => (await db.room.findFirst({ where: { schoolId, name } }))?.id ?? null;
+    const h = (t: string) => { const [a, b] = t.split(":").map(Number); return a * 60 + b; };
+    // [jour, début, fin, matière, prénom de l'enseignant, salle]
+    const slots: [number, string, string, string, string | null, string][] = [
+      [1, "08:00", "10:00", "FR", "Leila", "Salle 2"],
+      [1, "10:15", "12:00", "PHYS", null, "Labo"],
+      [2, "08:00", "10:00", "MATH", "Karim", "Salle 2"],
+      [2, "10:15", "11:15", "EN", "Sarra", "Salle 2"],
+      [3, "08:00", "10:00", "AR", "Mounir", "Salle 2"],
+      [3, "10:15", "12:00", "SVT", null, "Labo"],
+      [4, "08:00", "10:00", "MATH", "Karim", "Salle 2"],
+      [4, "14:00", "15:30", "HG", null, "Salle 1"],
+      [5, "08:00", "10:00", "AR", "Mounir", "Salle 2"],
+      [5, "10:15", "11:15", "EN", "Sarra", "Salle 2"],
+    ];
+    for (const [dayOfWeek, start, end, code, t, r] of slots) {
+      const sid = await subjectId(code);
+      if (!sid) continue;
+      await db.timetableEntry.create({
+        data: { schoolId, classGroupId: nineB1.id, dayOfWeek, startMinute: h(start), endMinute: h(end), subjectId: sid, teacherId: t ? await teacher(t) : null, roomId: await room(r) },
+      });
+    }
+  }
+
+  // Notes et bulletins publiés d'Adam aux 1er et 2e trimestres.
+  if ((await db.assessment.count({ where: { classGroupId: nineB1.id } })) === 0) {
+    // Oral, contrôle, synthèse.
+    const scores: [number, Record<string, [number, number, number]>][] = [
+      [1, { AR: [14, 13, 13.5], FR: [12, 11.5, 12], EN: [15, 14, 14.5], MATH: [13, 12, 12.5], PHYS: [12, 13, 12], SVT: [14, 13.5, 14], HG: [13, 12, 13] }],
+      [2, { AR: [15, 14, 14.5], FR: [13, 12.5, 13], EN: [15, 15, 15.5], MATH: [14, 13.5, 14], PHYS: [13, 13, 13.5], SVT: [15, 14, 14.5], HG: [14, 13, 13.5] }],
+    ];
+    for (const [order, bySubject] of scores) {
+      const term = await db.term.findFirst({ where: { academicYearId: year.id, order } });
+      if (!term) continue;
+      for (const [code, [oral, control, synthesis]] of Object.entries(bySubject)) {
+        const sid = await subjectId(code);
+        if (!sid) continue;
+        for (const [kind, score] of [["ORAL", oral], ["CONTROL", control], ["SYNTHESIS", synthesis]] as const) {
+          const a = await db.assessment.create({ data: { schoolId, classGroupId: nineB1.id, subjectId: sid, termId: term.id, kind } });
+          await db.grade.create({ data: { schoolId, assessmentId: a.id, studentId: adam.id, score } });
+        }
+      }
+      await db.reportCardPublication.upsert({
+        where: { classGroupId_termId: { classGroupId: nineB1.id, termId: term.id } },
+        update: {},
+        create: { schoolId, classGroupId: nineB1.id, termId: term.id },
+      });
+    }
+  }
 }

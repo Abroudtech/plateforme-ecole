@@ -16,4 +16,5 @@ RUN mkdir -p public && npm run build \
  && cp -r public .next/standalone/public
 ENV NODE_ENV=production PORT=10000 HOSTNAME=0.0.0.0
 EXPOSE 10000
-CMD ["sh", "-c", "npx prisma migrate deploy && node .next/standalone/server.js"]
+# La démo est complétée au démarrage (sans effet si déjà faite ; une erreur ne bloque pas le site).
+CMD ["sh", "-c", "npx prisma migrate deploy && (npx tsx scripts/completer-demo.ts || true) && node .next/standalone/server.js"]
