@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { requirePermission } from "@/lib/auth/context";
 import { studentOf } from "@/lib/data/class-space";
-import { isGameKey, levelNumber } from "@/lib/games";
+import { MIDDLE_LEVEL, isGameKey, levelNumber } from "@/lib/games";
 import { PageHeader } from "@/components/ui";
 import { saveGame } from "../../espace-classe/actions";
 import { GamePlayer } from "./game-player";
@@ -16,13 +16,15 @@ export default async function GamePage({ params }: PageProps<"/[lang]/jeux/[jeu]
   const ctx = await requirePermission(lang, "student.space");
   const student = await studentOf(ctx.school.id, ctx.user.id);
   const gm = dict.games;
+  const level = levelNumber(student?.classGroup?.gradeLevel.code);
+  const info = (level >= MIDDLE_LEVEL ? gm.listAdvanced : gm.list)[jeu];
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={gm.list[jeu].title} subtitle={gm.list[jeu].text} back={{ href: `/${lang}/jeux`, label: dict.nav.games }} />
+      <PageHeader title={info.title} subtitle={info.text} back={{ href: `/${lang}/jeux`, label: dict.nav.games }} />
       <GamePlayer
         game={jeu}
-        level={levelNumber(student?.classGroup?.gradeLevel.code)}
+        level={level}
         save={async (score) => {
           "use server";
           return saveGame(lang, jeu, score);

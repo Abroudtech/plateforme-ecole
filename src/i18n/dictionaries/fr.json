@@ -983,6 +983,24 @@
         "title": "Le bon mot",
         "text": "Choisis le mot français qui va avec l'image."
       }
+    },
+    "listAdvanced": {
+      "calcul": {
+        "title": "Calcul éclair",
+        "text": "Nombres relatifs, puissances, équations, pourcentages…"
+      },
+      "tables": {
+        "title": "Carrés et grandes tables",
+        "text": "Tables de 11 à 25 et carrés, de tête."
+      },
+      "lettres": {
+        "title": "Les contraires (الأضداد)",
+        "text": "Trouve le contraire du mot arabe."
+      },
+      "mots": {
+        "title": "Conjugaison",
+        "text": "Choisis la bonne forme du verbe : présent, futur, imparfait."
+      }
     }
   },
   "progress": {

@@ -92,7 +92,8 @@ export function GamePlayer({
       </div>
       <div className="rounded-3xl bg-white p-6 text-center shadow-card ring-1 ring-slate-200/80" dir={q.dir}>
         {q.emoji && <p className="text-6xl" aria-hidden>{q.emoji}</p>}
-        {q.prompt !== "?" && <p className="mt-2 text-4xl font-bold tracking-wide">{q.prompt}</p>}
+        {q.hint && <p className="text-base font-semibold text-slate-500">{q.hint}</p>}
+        {q.prompt !== "?" && <p className={`mt-2 font-bold tracking-wide ${q.prompt.length > 14 ? "text-3xl" : "text-4xl"}`}>{q.prompt}</p>}
       </div>
       <div className="grid grid-cols-2 gap-3" dir={q.dir}>
         {q.choices.map((c, j) => {
@@ -102,7 +103,7 @@ export function GamePlayer({
               key={j}
               type="button"
               onClick={() => choose(j)}
-              className={`rounded-2xl bg-white p-5 text-2xl font-bold ring-2 ring-slate-200 transition hover:ring-gold-400 ${state}`}
+              className={`rounded-2xl bg-white p-5 font-bold ${c.length > 9 ? "text-xl" : "text-2xl"} ring-2 ring-slate-200 transition hover:ring-gold-400 ${state}`}
             >
               {c}
             </button>
