@@ -8,7 +8,8 @@ import { pickName } from "@/i18n/localized";
 import { requireContext } from "@/lib/auth/context";
 import { navFor } from "@/lib/nav";
 import { logout, switchSchool } from "@/app/actions/session";
-import { BottomNav, TopNav } from "@/components/app-nav";
+import { BottomNav, TopNav, UnreadProvider } from "@/components/app-nav";
+import { unreadForMenu } from "@/lib/data/messages";
 import { BrandMark } from "@/components/brand";
 import { LanguageSwitch } from "@/components/language-switch";
 
@@ -20,8 +21,11 @@ export default async function SpaceLayout({ children, params }: LayoutProps<"/[l
   const dict = await getDictionary(lang);
   const ctx = await requireContext(lang);
   const nav = navFor(ctx.roles, lang, dict);
+  const unread = await unreadForMenu(ctx);
+  const unreadLabel = dict.director.unread;
 
   return (
+    <UnreadProvider initial={unread}>
     <div className="flex flex-1 flex-col">
       <NativeApp />
       <header className="sticky top-[env(safe-area-inset-top)] z-10 bg-blue-900 text-white shadow-sm print:hidden">
@@ -61,7 +65,7 @@ export default async function SpaceLayout({ children, params }: LayoutProps<"/[l
             </form>
           </div>
         </div>
-        <TopNav items={nav.all} />
+        <TopNav items={nav.all} unreadLabel={unreadLabel} />
         {ctx.schools.length > 1 && (
           <form action={switchSchool.bind(null, lang)} className="mx-auto flex max-w-6xl items-center gap-2 px-4 pb-3 text-sm">
             <label htmlFor="schoolId" className="text-white/70">{dict.nav.school}</label>
@@ -80,7 +84,8 @@ export default async function SpaceLayout({ children, params }: LayoutProps<"/[l
         )}
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 md:pb-10 print:p-0">{children}</main>
-      <BottomNav items={nav.bottom} />
+      <BottomNav items={nav.bottom} unreadLabel={unreadLabel} />
     </div>
+    </UnreadProvider>
   );
 }
