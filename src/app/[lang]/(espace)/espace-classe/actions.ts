@@ -129,6 +129,32 @@ export async function createChallenge(lang: string, classId: string, _prev: Form
   });
 }
 
+/** Donne le même défi à d'autres classes de l'enseignant (sans les réponses déjà reçues). */
+export async function copyChallenge(lang: string, challengeId: string, _prev: FormState, formData: FormData) {
+  return runAction(lang, "classSpace.manage", async (ctx) => {
+    const c = await db.challenge.findFirst({ where: { id: challengeId, schoolId: ctx.school.id } });
+    if (!c) throw new FormError("notFound");
+    await requireManage(ctx, c.classGroupId);
+    const classIds = [...new Set(formData.getAll("classIds").map(String))].filter((id) => id !== c.classGroupId);
+    if (classIds.length === 0) throw new FormError("pickClass");
+    for (const id of classIds) await requireManage(ctx, id);
+    const valid = await db.classGroup.findMany({ where: { schoolId: ctx.school.id, id: { in: classIds } }, select: { id: true } });
+    await db.challenge.createMany({
+      data: valid.map((cls) => ({
+        schoolId: ctx.school.id,
+        classGroupId: cls.id,
+        authorId: ctx.user.id,
+        subjectId: c.subjectId,
+        title: c.title,
+        questions: c.questions as Prisma.InputJsonValue,
+        closesAt: c.closesAt,
+      })),
+    });
+    refresh();
+    return { ok: true };
+  });
+}
+
 export async function deleteChallenge(lang: string, challengeId: string, _prev: FormState, _fd: FormData) {
   return runAction(lang, "classSpace.manage", async (ctx) => {
     const c = await db.challenge.findFirst({ where: { id: challengeId, schoolId: ctx.school.id } });

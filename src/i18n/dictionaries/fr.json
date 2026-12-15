@@ -176,7 +176,8 @@
     "demoAccount": "Ce compte de démonstration est partagé avec d'autres testeurs : il ne peut pas être supprimé. Sur un vrai compte, ce bouton supprime le compte immédiatement.",
     "lastAdmin": "Vous êtes le seul compte de direction de l'école : donnez d'abord ce rôle à une autre personne (Paramètres > Équipe de l'administration), ou écrivez-nous.",
     "platformAdmin": "Ce compte de l'équipe plateforme ne peut pas être supprimé depuis l'application.",
-    "timetableEmpty": "Aucun cours à placer : indiquez des heures pour au moins une matière."
+    "timetableEmpty": "Aucun cours à placer : indiquez des heures pour au moins une matière.",
+    "pickClass": "Choisissez au moins une classe."
   },
   "classes": {
     "title": "Classes",
@@ -959,7 +960,13 @@
     "myPoints": "Mes points de l'année",
     "myRank": "{rank}{rank:re|e} sur {total} dans ta classe",
     "startPlaying": "Réponds à un défi ou joue pour gagner tes premiers points.",
-    "lastPost": "Dernier message du mur"
+    "lastPost": "Dernier message du mur",
+    "commonMistake": "Erreur fréquente : « {answer} » ({count} élèves)",
+    "toHelp": "Élèves à aider (moins de la moitié) :",
+    "copyTitle": "Donner ce défi à d’autres classes",
+    "copyHint": "Cochez les classes : elles reçoivent le même défi, avec les mêmes questions.",
+    "copy": "Donner le défi",
+    "copied": "Défi ajouté aux classes choisies."
   },
   "games": {
     "subtitle": "Chaque bonne réponse rapporte un point au classement de ta classe ({count} parties par jeu et par jour).",
