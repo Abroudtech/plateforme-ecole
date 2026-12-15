@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -17,8 +18,9 @@ import { WeekTimetable } from "@/components/week-timetable";
 import { ClassTabs } from "../../class-tabs";
 import { addTimetableEntry } from "../../../emplois-du-temps/actions";
 
-export default async function ClassTimetablePage({ params }: PageProps<"/[lang]/classes/[id]/emploi-du-temps">) {
+export default async function ClassTimetablePage({ params, searchParams }: PageProps<"/[lang]/classes/[id]/emploi-du-temps">) {
   const { lang: rawLang, id } = await params;
+  const justGenerated = (await searchParams).genere === "1";
   const lang = rawLang as Locale;
   const dict = await getDictionary(lang);
   const ctx = await requirePermission(lang, "timetable.read");
@@ -50,6 +52,17 @@ export default async function ClassTimetablePage({ params }: PageProps<"/[lang]/
           action={<PrintButton label={dict.reportCards.print} />}
         />
         <ClassTabs lang={lang} classId={cls.id} dict={dict} active="timetable" />
+        {canWrite && (
+          <div className="mt-3 flex flex-col gap-3">
+            {justGenerated && <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{tt.generated}</p>}
+            <Link
+              href={`/${lang}/classes/${cls.id}/emploi-du-temps/generer`}
+              className="flex w-fit items-center gap-2 rounded-xl bg-gold-500 px-4 py-2.5 text-sm font-bold text-blue-950 shadow-sm hover:bg-gold-400"
+            >
+              <span aria-hidden>✨</span> {tt.generate}
+            </Link>
+          </div>
+        )}
       </div>
       <h1 className="hidden text-xl font-bold print:block">{tt.title} · {cls.name}</h1>
 

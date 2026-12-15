@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/action-form";
 import { db } from "@/lib/db";
@@ -12,6 +13,7 @@ import { parseForm, runAction } from "@/lib/actions";
 import { FormError, optionalText, requiredText } from "@/lib/forms";
 import { normalizePhone } from "@/lib/phone";
 import { findConflicts, formatTime, parseTime } from "@/lib/timetable";
+import { planTimetable, readPlan } from "@/lib/data/timetable-plan";
 
 // ---------------------------------------------------------------------------
 // Enseignants
@@ -238,4 +240,44 @@ export async function deleteTimetableEntry(lang: string, entryId: string, _prev:
     await db.timetableEntry.deleteMany({ where: { id: entryId, schoolId: ctx.school.id } });
     refresh();
   });
+}
+
+/**
+ * Enregistre l'emploi du temps proposé par la génération automatique : il
+ * remplace celui de la classe. Les heures saisies deviennent les heures
+ * prévues du niveau, et les enseignants choisis sont rattachés à la classe.
+ */
+export async function saveGeneratedTimetable(lang: string, classId: string, _prev: FormState, formData: FormData) {
+  let done = false;
+  const state = await runAction(lang, "timetable.write", async (ctx) => {
+    const schoolId = ctx.school.id;
+    const cls = await db.classGroup.findFirst({ where: { id: classId, schoolId } });
+    if (!cls) throw new FormError("notFound");
+    const plan = await readPlan(cls, (k) => {
+      const v = formData.get(k);
+      return v === null ? null : String(v);
+    });
+    if (!plan) throw new FormError("timeInvalid");
+    const { placed } = await planTimetable(cls, plan);
+    if (placed.length === 0) throw new FormError("timetableEmpty");
+
+    await db.$transaction(async (tx) => {
+      await tx.timetableEntry.deleteMany({ where: { schoolId, classGroupId: cls.id } });
+      await tx.timetableEntry.createMany({ data: placed.map((p) => ({ ...p, schoolId, classGroupId: cls.id })) });
+      for (const n of plan.needs) {
+        await tx.curriculumSubject.updateMany({
+          where: { schoolId, gradeLevelId: cls.gradeLevelId, trackId: cls.trackId, subjectId: n.subjectId },
+          data: { hoursPerWeek: n.hours > 0 ? n.hours : null },
+        });
+      }
+      const teacherIds = [...new Set(placed.map((p) => p.teacherId).filter((x): x is string => !!x))];
+      await tx.teacherAssignment.createMany({
+        data: teacherIds.map((teacherId) => ({ schoolId, teacherId, classGroupId: cls.id })),
+        skipDuplicates: true,
+      });
+    });
+    done = true;
+  });
+  if (done) redirect(`/${lang}/classes/${classId}/emploi-du-temps?genere=1`);
+  return state;
 }

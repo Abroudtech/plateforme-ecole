@@ -175,7 +175,8 @@
     "journalEmpty": "Ajoutez au moins une activité au journal.",
     "demoAccount": "Ce compte de démonstration est partagé avec d'autres testeurs : il ne peut pas être supprimé. Sur un vrai compte, ce bouton supprime le compte immédiatement.",
     "lastAdmin": "Vous êtes le seul compte de direction de l'école : donnez d'abord ce rôle à une autre personne (Paramètres > Équipe de l'administration), ou écrivez-nous.",
-    "platformAdmin": "Ce compte de l'équipe plateforme ne peut pas être supprimé depuis l'application."
+    "platformAdmin": "Ce compte de l'équipe plateforme ne peut pas être supprimé depuis l'application.",
+    "timetableEmpty": "Aucun cours à placer : indiquez des heures pour au moins une matière."
   },
   "classes": {
     "title": "Classes",
@@ -424,7 +425,9 @@
     "durationHours": "{h} h",
     "noTeacher": "Sans enseignant",
     "classes": "Emplois du temps des classes",
-    "myTimetable": "Emploi du temps"
+    "myTimetable": "Emploi du temps",
+    "generate": "Générer automatiquement",
+    "generated": "Emploi du temps enregistré. Vous pouvez encore retirer ou ajouter un cours ci-dessous."
   },
   "teachers": {
     "title": "Enseignants",
@@ -1729,5 +1732,30 @@
   },
   "directorHome": {
     "figures": "L'école en chiffres"
+  },
+  "timetableGenerator": {
+    "title": "Générer l’emploi du temps",
+    "intro": "Indiquez les heures par semaine et l’enseignant de chaque matière, puis les horaires de l’école. L’application propose une semaine complète : jamais deux cours en même temps pour un enseignant ou une salle (les autres classes sont respectées), une matière au plus une fois par jour quand c’est possible, et les matières principales le matin. Rien n’est enregistré tant que vous n’avez pas validé.",
+    "subjects": "Heures et enseignants",
+    "hoursPerWeek": "Heures / semaine",
+    "hoursHint": "Exemple : 5 ou 1,5. Laissez vide une matière qui n’a pas de cours dans l’emploi du temps.",
+    "schedule": "Horaires de l’école",
+    "days": "Jours de cours",
+    "morningStart": "Début du matin",
+    "morningEnd": "Fin du matin",
+    "afternoonStart": "Début de l’après-midi",
+    "afternoonEnd": "Fin de l’après-midi",
+    "afternoonOff": "Après-midis libres",
+    "room": "Salle de la classe",
+    "propose": "Voir la proposition",
+    "update": "Mettre à jour la proposition",
+    "proposal": "Proposition",
+    "another": "Proposer une autre version",
+    "allPlaced": "Toutes les heures sont placées ({hours} par semaine).",
+    "notPlaced": "Ces heures n’ont pas trouvé de place :",
+    "notPlacedHint": "Ajoutez un jour ou une demi-journée, allongez les horaires, ou vérifiez que l’enseignant n’est pas déjà pris par d’autres classes.",
+    "saveHint": "En enregistrant, cette proposition remplace l’emploi du temps actuel de la classe. Vous pourrez ensuite retirer ou ajouter un cours à la main.",
+    "save": "Enregistrer cet emploi du temps",
+    "confirmReplace": "Remplacer l’emploi du temps actuel de cette classe par cette proposition ?"
   }
 }
