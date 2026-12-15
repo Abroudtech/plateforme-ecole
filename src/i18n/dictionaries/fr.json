@@ -286,7 +286,11 @@
     "pickSubject": "Choisissez une matière",
     "extra": "Évaluations supplémentaires",
     "addExtra": "Ajouter une évaluation supplémentaire",
-    "average": "Moy."
+    "average": "Moy.",
+    "filled": "Notes saisies",
+    "unsaved": "Notes modifiées, pas encore enregistrées : pensez à appuyer sur « Enregistrer ».",
+    "outOfRange": "Note entre 0 et {max}, ou « abs »",
+    "keysHint": "Astuce : Entrée passe à l’élève suivant. Vous pouvez coller une colonne de notes copiée depuis Excel."
   },
   "curriculum": {
     "title": "Matières et coefficients",

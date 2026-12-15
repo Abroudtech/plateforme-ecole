@@ -15,6 +15,7 @@ import { Card, Field, Input, PageHeader, Select } from "@/components/ui";
 import { Tabs } from "@/components/tabs";
 import { ClassTabs, TermTabs } from "../../class-tabs";
 import { createAssessment, saveGradeGrid } from "../../grades-actions";
+import { GradeGridInputs } from "./grade-grid";
 
 export default async function GradesPage({ params, searchParams }: PageProps<"/[lang]/classes/[id]/notes">) {
   const { lang: rawLang, id } = await params;
@@ -102,42 +103,25 @@ async function SubjectGrid({
         </div>
         <p className="mb-3 text-sm text-slate-600">{g.gridHint}</p>
         <ActionForm action={saveGradeGrid.bind(null, lang, cls.id, termId, subject.subjectId)} labels={formLabels(dict)}>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-xs text-slate-500">
-                  <th className="py-2 text-start font-medium">{dict.reportCards.student}</th>
-                  {columns.map((c) => (
-                    <th key={c.kind} className="px-1 py-2 text-center font-medium">
-                      {g.kindsShort[c.kind]}
-                      <span className="block font-normal">×{c.weight}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {cls.enrollments.map(({ student }) => (
-                  <tr key={student.id} className="border-t border-slate-100">
-                    <td className="py-1.5 pe-2 font-medium">{personName(student, lang)}</td>
-                    {columns.map((c) => (
-                      <td key={c.kind} className="px-1 py-1.5 text-center">
-                        <input
-                          name={`g_${c.kind}_${student.id}`}
-                          inputMode="decimal"
-                          dir="ltr"
-                          autoComplete="off"
-                          aria-label={`${g.kindsShort[c.kind]} ${personName(student, lang)}`}
-                          defaultValue={cell(c.assessment?.id, student.id)}
-                          disabled={!canWrite}
-                          className="w-16 rounded-lg border border-slate-300 bg-white px-1 py-2 text-center text-base outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <GradeGridInputs
+            columns={columns.map((c) => ({ kind: c.kind, label: g.kindsShort[c.kind], weight: c.weight, max: Number(c.assessment?.maxScore ?? 20) }))}
+            rows={cls.enrollments.map(({ student }) => ({ id: student.id, name: personName(student, lang) }))}
+            initial={Object.fromEntries(
+              columns.flatMap((c) => cls.enrollments.map(({ student }) => [`g_${c.kind}_${student.id}`, cell(c.assessment?.id, student.id)])),
+            )}
+            disabled={!canWrite}
+            labels={{
+              student: dict.reportCards.student,
+              average: g.average,
+              classAverage: dict.reportCards.classAverage,
+              highest: dict.reportCards.highest,
+              lowest: dict.reportCards.lowest,
+              filled: g.filled,
+              unsaved: g.unsaved,
+              outOfRange: g.outOfRange,
+              keysHint: g.keysHint,
+            }}
+          />
         </ActionForm>
       </Card>
 
