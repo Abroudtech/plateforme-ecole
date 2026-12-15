@@ -103,7 +103,7 @@ export default async function HomeworkPage({ params, searchParams }: PageProps<"
             </Field>
             {resources.length > 0 && (
               <Field label={h.resource} hint={h.resourceHint}>
-                <Select name="resourceId" defaultValue={editing?.resourceId ?? ""}>
+                <Select name="resourceId" defaultValue={editing?.resourceId ?? (typeof sp.ressource === "string" && resources.some((r) => r.id === sp.ressource) ? sp.ressource : "")}>
                   <option value="">—</option>
                   {resources.map((r) => (
                     <option key={r.id} value={r.id}>{r.title}</option>

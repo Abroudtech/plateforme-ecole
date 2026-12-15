@@ -15,7 +15,9 @@ import { formatTime } from "@/lib/timetable";
 import { ActionForm } from "@/components/action-form";
 import { formatDay } from "@/components/homework-entry";
 import { Card, Field, Input, PageHeader, Select, Textarea } from "@/components/ui";
-import { deleteEvent, saveEvent } from "../examens/actions";
+import { addOfficialCalendar, deleteEvent, saveEvent } from "../examens/actions";
+import { getCurrentYear } from "@/lib/data/school";
+import { officialCalendarFor, officialTitle } from "@/lib/official-calendar";
 
 const WEEKS = 8;
 const FILTERS = ["all", "exam", "homework", "event"] as const;
@@ -36,6 +38,17 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
   const examLinks = can(ctx.roles, "exams.write");
 
   const scope = await agendaScope(ctx, lang);
+
+  // Calendrier officiel (vacances, jours fériés) pas encore ajouté par la direction.
+  let official: { label: string; missing: number } | null = null;
+  if (isAdmin) {
+    const year = await getCurrentYear(schoolId);
+    const cal = year ? officialCalendarFor(year.startDate) : null;
+    if (cal) {
+      const titles = new Set((await db.schoolEvent.findMany({ where: { schoolId }, select: { title: true, date: true } })).map((e) => `${e.date.toISOString().slice(0, 10)}|${e.title}`));
+      official = { label: cal.label, missing: cal.dates.filter((d) => !titles.has(`${d.date}|${officialTitle(d)}`)).length };
+    }
+  }
   const family = ctx.roles.includes("PARENT") || ctx.roles.includes("STUDENT");
   const [exams, events, homework, levels, classes] = await Promise.all([
     listExams(schoolId, scope.classIds, from, to),
@@ -188,6 +201,13 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
             </section>
           ))}
         </div>
+      )}
+
+      {isAdmin && official && official.missing > 0 && (
+        <Card title={t(c.officialTitle, { year: official.label })}>
+          <p className="mb-3 text-sm text-slate-600">{t(c.officialText, { count: official.missing })}</p>
+          <ActionForm action={addOfficialCalendar.bind(null, lang)} labels={{ ...formLabels(dict, c.officialAdd), saved: undefined }} />
+        </Card>
       )}
 
       {isAdmin && (

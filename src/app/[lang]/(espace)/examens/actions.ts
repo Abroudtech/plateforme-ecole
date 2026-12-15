@@ -11,6 +11,8 @@ import { parseForm, runAction } from "@/lib/actions";
 import { assertClassAccess } from "@/lib/auth/scope";
 import { termForDate } from "@/lib/calendar";
 import { pushFamilies } from "@/lib/data/calendar";
+import { getCurrentYear } from "@/lib/data/school";
+import { officialCalendarFor, officialTitle } from "@/lib/official-calendar";
 import { parseISODate, todayISO } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { FormError } from "@/lib/forms";
@@ -214,5 +216,31 @@ export async function deleteEvent(lang: string, id: string, _prev: FormState, _f
     if (!ev) throw new FormError("notFound");
     await db.schoolEvent.delete({ where: { id } });
     refresh();
+  });
+}
+
+/** Ajoute au calendrier les vacances et jours fériés officiels de l'année en cours (sans doublon). */
+export async function addOfficialCalendar(lang: string, _prev: FormState, _fd: FormData) {
+  return runAction(lang, "events.write", async (ctx) => {
+    const schoolId = ctx.school.id;
+    const year = await getCurrentYear(schoolId);
+    const official = year ? officialCalendarFor(year.startDate) : null;
+    if (!official) throw new FormError("notFound");
+    const existing = await db.schoolEvent.findMany({ where: { schoolId }, select: { title: true, date: true } });
+    const has = new Set(existing.map((e) => `${e.date.toISOString().slice(0, 10)}|${e.title}`));
+    const missing = official.dates.filter((d) => !has.has(`${d.date}|${officialTitle(d)}`));
+    await db.schoolEvent.createMany({
+      data: missing.map((d) => ({
+        schoolId,
+        kind: d.kind,
+        title: officialTitle(d),
+        date: parseISODate(d.date)!,
+        endDate: d.endDate ? parseISODate(d.endDate) : null,
+        audience: "SCHOOL" as const,
+        createdById: ctx.user.id,
+      })),
+    });
+    refresh();
+    return { ok: true };
   });
 }

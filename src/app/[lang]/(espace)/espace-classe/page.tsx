@@ -101,6 +101,10 @@ export default async function ClassSpacePage({ params, searchParams }: PageProps
               return suggestQuestions(lang, { ...input, classId });
             }}
             subjects={subjectOptions}
+            defaults={{
+              subjectId: typeof sp.matiere === "string" ? sp.matiere : undefined,
+              topic: typeof sp.sujet === "string" ? sp.sujet.slice(0, 200) : undefined,
+            }}
             aiOn={can(ctx.roles, "ai.use") && aiEnabled()}
             labels={{
               form: { ...formLabels(dict, cs.createChallenge), errors: dict.formErrors as Record<string, string> },
