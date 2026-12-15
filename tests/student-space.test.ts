@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { challengeQuestionsSchema, questionsFromForm, rankRows, scoreAnswers } from "@/lib/challenges";
-import { GAME_KEYS, levelNumber, makeQuestions, seeded } from "@/lib/games";
+import { GAME_KEYS, TENSES, conjugate, levelNumber, makeQuestions, seeded } from "@/lib/games";
 import { looksLikeUsername, studentUsername } from "@/lib/student/username";
 
 describe("identifiant élève", () => {
@@ -68,6 +68,52 @@ describe("jeux", () => {
     expect(max(1)).toBeLessThanOrEqual(20);
     expect(levelNumber("P3")).toBe(3);
     expect(levelNumber("PREP")).toBe(1);
+  });
+  it("collège et lycée : questions justes et plus difficiles qu'en 6e", () => {
+    expect(levelNumber("C7")).toBe(7);
+    expect(levelNumber("C9")).toBe(9);
+    expect(levelNumber("S1")).toBe(10);
+    expect(levelNumber("S4")).toBe(13);
+    const num = (s: string) => Number(s.replace("−", "-"));
+    for (let level = 7; level <= 13; level++) {
+      for (const game of GAME_KEYS) {
+        for (let seed = 0; seed < 20; seed++) {
+          const qs = makeQuestions(game, level, seeded(seed * 97 + level));
+          expect(qs).toHaveLength(10);
+          for (const q of qs) {
+            expect(q.answer).toBeGreaterThanOrEqual(0);
+            expect(new Set(q.choices).size).toBe(q.choices.length);
+            expect(q.choices.length).toBeGreaterThanOrEqual(3);
+            if (game === "calcul") {
+              // On recalcule la réponse à partir de l'énoncé.
+              const expr = q.hint === "x = ?" ? null : q.prompt.replace(" = ?", "");
+              if (expr === null) {
+                const m = /^(\d+)x ([+−]) (\d+) = (−?\d+)$/.exec(q.prompt)!;
+                const b = (m[2] === "−" ? -1 : 1) * Number(m[3]);
+                expect(Number(m[1]) * num(q.choices[q.answer]) + b).toBe(num(m[4]));
+              } else {
+                const js = expr
+                  .replace(/−/g, "-")
+                  .replace(/×/g, "*")
+                  .replace(/(\d+) % de (\d+)/, "$1*$2/100")
+                  .replace(/√(\d+)/, "Math.sqrt($1)")
+                  .replace(/²/, "**2").replace(/³/, "**3").replace(/⁴/, "**4").replace(/⁵/, "**5").replace(/⁶/, "**6");
+                expect(num(q.choices[q.answer])).toBe(Function(`return ${js}`)());
+              }
+            }
+          }
+        }
+      }
+    }
+    // En 7e, plus de « lettre cachée » ni d'images : contraires et conjugaison.
+    expect(makeQuestions("lettres", 7, seeded(1))[0].hint).toBeTruthy();
+    expect(makeQuestions("mots", 8, seeded(1))[0].emoji).toBeUndefined();
+  });
+  it("conjugue correctement quelques verbes", () => {
+    expect(TENSES).toEqual(["présent", "futur", "imparfait"]);
+    const finir = ["finir", "finis finis finit finissons finissez finissent", "finir", "finiss"] as [string, string, string, string];
+    expect(conjugate(finir, "futur")[3]).toBe("finirons");
+    expect(conjugate(finir, "imparfait")[5]).toBe("finissaient");
   });
   it("la lettre cachée fait bien partie du mot", () => {
     for (const q of makeQuestions("lettres", 2, seeded(3))) {
