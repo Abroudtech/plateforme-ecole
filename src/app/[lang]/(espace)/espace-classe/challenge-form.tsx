@@ -39,7 +39,10 @@ export function ChallengeForm({
   subjects,
   aiOn,
   labels: l,
+  defaults = {},
 }: {
+  /** Pré-remplissage depuis une fiche de l'atelier : matière et thème. */
+  defaults?: { subjectId?: string; topic?: string };
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   suggest: (input: { subjectId: string; topic: string; count: number }) => Promise<{ questions: ChallengeQuestion[] } | { error: string }>;
   subjects: { id: string; label: string }[];
@@ -47,8 +50,8 @@ export function ChallengeForm({
   labels: ChallengeFormLabels;
 }) {
   const [questions, setQuestions] = useState<Draft[]>([empty(), empty(), empty()]);
-  const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
-  const [topic, setTopic] = useState("");
+  const [subjectId, setSubjectId] = useState(subjects.some((s) => s.id === defaults.subjectId) ? defaults.subjectId! : (subjects[0]?.id ?? ""));
+  const [topic, setTopic] = useState(defaults.topic ?? "");
   const [count, setCount] = useState(5);
   const [aiError, setAiError] = useState<string | null>(null);
   const [generating, start] = useTransition();
@@ -105,7 +108,7 @@ export function ChallengeForm({
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <Field label={l.title}>
-              <Input name="title" required maxLength={120} defaultValue={version > 0 ? topic : ""} />
+              <Input name="title" required maxLength={120} defaultValue={version > 0 ? topic : (defaults.topic ?? "")} />
             </Field>
           </div>
           <Field label={l.closesAt}>

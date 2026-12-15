@@ -881,7 +881,11 @@
     "programmeLink": "Programme officiel",
     "lesson": "Leçon du programme",
     "lessonNone": "— Autre thème (à écrire ci-dessous) —",
-    "lessonHint": "remplit le thème et le trimestre"
+    "lessonHint": "remplit le thème et le trimestre",
+    "useTitle": "Utiliser cette fiche en classe",
+    "useHomework": "Donner en devoir",
+    "useChallenge": "Créer un défi",
+    "useHint": "Le devoir s’ouvre dans le cahier de textes avec la fiche jointe. Le défi s’ouvre avec la matière et le thème déjà remplis."
   },
   "studentSpace": {
     "access": "Espace élève",
@@ -1531,7 +1535,10 @@
       "exam": "Examens",
       "homework": "Devoirs",
       "event": "École"
-    }
+    },
+    "officialTitle": "Calendrier officiel {year}",
+    "officialText": "Ajoutez en un clic la rentrée, les vacances, les jours fériés et la fin des cours fixés par le ministère de l’Éducation ({count} {count:date|dates}). Les fêtes religieuses (Aïds, Ras el Am el Hejri) seront à ajouter quand le ministère les annoncera.",
+    "officialAdd": "Ajouter le calendrier officiel"
   },
   "live": {
     "title": "Défi en direct",

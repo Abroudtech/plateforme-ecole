@@ -6,10 +6,12 @@ import { Pencil } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { formLabels } from "@/i18n/form-labels";
-import { personName, pickName } from "@/i18n/localized";
+import { className, personName, pickName } from "@/i18n/localized";
 import { requirePermission } from "@/lib/auth/context";
 import { splitAnswerKey } from "@/lib/ai/answer-key";
 import { db } from "@/lib/db";
+import { managedClasses } from "@/lib/data/class-space";
+import { can } from "@/lib/auth/permissions";
 import { ActionForm } from "@/components/action-form";
 import { PrintButton } from "@/components/print-button";
 import { Card, PageHeader, Textarea } from "@/components/ui";
@@ -51,6 +53,8 @@ export default async function ResourcePage({ params, searchParams }: PageProps<"
     );
   }
 
+  // Classes du même niveau, pour donner la fiche en devoir ou en faire un défi.
+  const classes = can(ctx.roles, "classSpace.manage") ? (await managedClasses(ctx)).filter((c) => c.gradeLevelId === r.gradeLevelId) : [];
   const parts = splitAnswerKey(r.content);
   const version = parts.key ? VERSIONS.find((v) => v === sp.version) ?? "complet" : "complet";
   const shown = version === "eleve" ? parts.student : version === "corrige" ? parts.key! : r.content;
@@ -98,6 +102,31 @@ export default async function ResourcePage({ params, searchParams }: PageProps<"
           <Markdown remarkPlugins={[remarkGfm]}>{shown}</Markdown>
         </div>
       </article>
+
+      {classes.length > 0 && (
+        <Card title={w.useTitle} className="print:hidden">
+          <ul className="flex flex-col gap-2">
+            {classes.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 px-3 py-2">
+                <span className="me-auto font-semibold">{className(c, lang)}</span>
+                <Link
+                  href={`/${lang}/classes/${c.id}/cahier?ressource=${r.id}`}
+                  className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-blue-900 ring-1 ring-slate-200 hover:ring-gold-400"
+                >
+                  📒 {w.useHomework}
+                </Link>
+                <Link
+                  href={`/${lang}/espace-classe?${new URLSearchParams({ classe: c.id, onglet: "defis", matiere: r.subjectId, sujet: r.topic || r.title })}`}
+                  className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-blue-900 ring-1 ring-slate-200 hover:ring-gold-400"
+                >
+                  🏆 {w.useChallenge}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-slate-500">{w.useHint}</p>
+        </Card>
+      )}
 
       <div className="print:hidden">
         <ActionForm action={deleteResource.bind(null, lang, r.id)} labels={formLabels(dict, w.delete)} variant="danger" confirm={`${w.delete} ?`} />
